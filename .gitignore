@@ -1,0 +1,14 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+
+# Build / Pages staging
+_site/
+docs/firmware/*.bin
+docs/firmware/manifest_*.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

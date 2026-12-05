@@ -1,0 +1,108 @@
+name: Build Firmware & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: ${{ runner.os }}-pio-${{ hashFiles('firmware/platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Install PlatformIO
+        run: |
+          pip install --upgrade pip platformio
+
+      - name: Build ESP32-S3-ePaper-1.54 Firmware (V2 & V1)
+        working-directory: firmware
+        run: |
+          pio run -e epaper_154_v2 -e epaper_154_v1
+
+      - name: Package Factory Binaries & Generate ESP Web Tools Manifests
+        run: |
+          mkdir -p _site
+          cp -r docs/* _site/
+          touch _site/.nojekyll
+          mkdir -p _site/firmware
+
+          cp firmware/.pio/build/epaper_154_v2/firmware.factory.bin _site/firmware/totp_epaper_v2.bin
+          cp firmware/.pio/build/epaper_154_v1/firmware.factory.bin _site/firmware/totp_epaper_v1.bin
+
+          VERSION="1.0-${GITHUB_SHA::7}"
+
+          cat > _site/firmware/manifest_v2.json <<EOF
+          {
+            "name": "ESP32-S3 e-Paper 1.54 TOTP (V2 - 8MB)",
+            "version": "${VERSION}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-S3",
+                "parts": [
+                  { "path": "totp_epaper_v2.bin", "offset": 0 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+          cat > _site/firmware/manifest_v1.json <<EOF
+          {
+            "name": "ESP32-S3 e-Paper 1.54 TOTP (V1 - 4MB)",
+            "version": "${VERSION}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-S3",
+                "parts": [
+                  { "path": "totp_epaper_v1.bin", "offset": 0 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
