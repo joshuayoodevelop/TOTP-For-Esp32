@@ -1,5 +1,7 @@
 # ESP32-S3 1.54" e-Paper 오프라인 TOTP 인증기
 
+**웹 설정기 & USB 원클릭 플래셔:** https://joshuayoodevelop.github.io/TOTP-For-Esp32/
+
 **Waveshare ESP32-S3-ePaper-1.54 (흑백, 비터치, 2버튼)** 보드를 이용해 완전 오프라인·무음으로 여러 개의 TOTP 코드를 확인하고, 별도 앱 설치 없이 **GitHub Pages (Web Bluetooth + Web Serial 원클릭 플래싱)**로 관리할 수 있는 프로젝트입니다.
 
 ---
