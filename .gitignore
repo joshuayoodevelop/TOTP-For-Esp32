@@ -12,3 +12,6 @@ docs/firmware/manifest_*.json
 Thumbs.db
 *.swp
 *.swo
+
+# Python
+__pycache__/

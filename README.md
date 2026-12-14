@@ -73,3 +73,9 @@
 - **Android**: Chrome / Edge에서 별도 앱 설치 없이 GitHub Pages로 바로 연결 가능
 - **PC (Windows / Mac / Linux)**: Chrome / Edge에서 바로 연결 가능
 - **iPhone (iOS)**: 애플 WebKit 정책상 Safari·iOS Chrome은 Web Bluetooth를 지원하지 않으므로, **PC Chrome** 또는 iOS용 WebBLE 브라우저(**Bluefy**)로 GitHub Pages에 접속해 설정하세요.
+
+---
+
+## OTP 전용 3D 프린팅 케이스 (`case/`)
+
+스피커·마이크·SD카드 슬롯·후면 GPIO 구멍을 제거하고 순정 `M2 × 5~6 mm` 나사 2개를 그대로 재사용하는 2피스 케이스(`.stl` / `.step` / 파라메트릭 코드)가 [`case/`](./case/README.md) 폴더에 포함되어 있습니다.
